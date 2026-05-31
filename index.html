@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grammaire C1">
+<meta name="theme-color" content="#08090f">
+<title>Grammaire C1 — FR & Darija</title>
+<style>
+  :root{
+    --bg:#08090f; --card:#10121c; --cardBorder:#1e2238;
+    --indigo:#6068e8; --gold:#d4a847; --teal:#3ec8b0;
+    --rose:#e05c7a; --coral:#f08060; --sky:#5ba4cf;
+    --purple:#9b7fe8; --green:#4ec87a; --text:#eaedf8;
+    --muted:#7a7f9a; --french:#5ba4cf; --darija:#d4a847;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--text); font-family:'Georgia', serif;
+        min-height:100vh; -webkit-font-smoothing:antialiased; }
+  button{ font-family:inherit; }
+  .sans{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  ::-webkit-scrollbar{ display:none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+"use strict";
+
+/* ---------------- Palette ---------------- */
+const C = {
+  bg:"#08090f",card:"#10121c",cardBorder:"#1e2238",
+  indigo:"#6068e8",gold:"#d4a847",teal:"#3ec8b0",
+  rose:"#e05c7a",coral:"#f08060",sky:"#5ba4cf",
+  purple:"#9b7fe8",green:"#4ec87a",text:"#eaedf8",
+  muted:"#7a7f9a",french:"#5ba4cf",darija:"#d4a847",
+};
+
+/* ---------------- Data ---------------- */
+const TOPICS = [
+  { id:"pqp-cont",title:"PQP simple vs PQP Continu",icon:"⏪⏳",cat:"Les temps",catColor:C.teal,
+    french:{
+      rule:"PQP simple (had + pp) = action terminée avant une autre action passée. PQP continu (had been + -ing) = durée d'un processus avant un moment passé, ou cause d'un état passé visible.",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["PQP simple","action terminée avant une autre","Quand je suis arrivé, il avait déjà mangé."],
+        ["PQP continu","durée d'un processus avant passé","Il avait travaillé toute la journée → épuisé."],
+        ["PQP continu","cause visible dans le passé","Elle avait les yeux rouges — elle avait pleuré."],
+        ["PQP simple (quantité)","combien / résultat","Il avait écrit trois lettres avant midi."],
+        ["PQP continu (durée)","depuis combien de temps","Il attendait depuis 2h quand elle est arrivée."],
+        ["Verbes statifs","jamais au continu","Il savait (jamais 'était en train de savoir')"],
+      ]},
+      tip:"Français oral : l'imparfait + 'depuis' remplace naturellement le PQP continu : 'Il attendait depuis 2h quand elle est arrivée'.",
+    },
+    darija:{
+      rule:"PQP simple : كان خلاص + passé. PQP continu : كان راه + présent + من + durée avant le moment de référence.",
+      table:{headers:["Concept","Darija","Exemple"],rows:[
+        ["PQP simple","كان خلاص + passé","ملي وصلت، كان خلاص كل"],
+        ["PQP continu","كان راه + verbe + من + durée","كان راه يستنى من ساعتين ملي جات"],
+        ["Cause passée","كان راه + verbe","عينيها حمر — كانت راها تبكي"],
+        ["Discours indirect","قال بلي كان راه + verbe","قال بلي كان راه يخدم على المشروع"],
+      ]},
+      tip:"كان راه + verbe = imparfait continu. كان خلاص + passé = PQP simple. Deux combinaisons de كان = deux niveaux de passé.",
+      examples:[
+        {fr:"Quand elle est arrivée, il attendait depuis 2h.",d:"ملي جات، كان راه يستنى من جوج ساعات",r:"mli jat, kan rah yestna men juj sa'at"},
+        {fr:"Elle avait pleuré — ses yeux étaient rouges.",d:"كانت راها تبكي — عينيها كانو حمر",r:"kanet raha tebki — 'iniha kanu hmer"},
+        {fr:"Il avait déjà écrit 3 lettres.",d:"كان خلاص كتب تلاتة رسايل",r:"kan khalas kteb tlata rasayel"},
+      ],
+    },
+  },
+  { id:"complex-object",title:"Complément d'objet complexe",icon:"🔧",cat:"Structure verbale",catColor:C.coral,
+    french:{
+      rule:"Le complex object = verbe + objet + infinitif/participe. En français : construction factitive (faire + inf.), causative, ou perception (voir/entendre/sentir + obj + inf.).",
+      table:{headers:["Verbe anglais","Construction française","Exemple"],rows:[
+        ["make sb do","faire + inf. (forcer)","Il m'a fait travailler toute la nuit."],
+        ["let sb do","laisser + inf. / permettre de","Elle l'a laissé partir."],
+        ["have sb do","faire + inf. (organiser)","J'ai fait réparer la voiture."],
+        ["get sb to do","convaincre de","Je l'ai convaincu de venir."],
+        ["see/hear sb do","voir/entendre + inf.","Je l'ai vu partir. / Je l'ai entendu chanter."],
+        ["want/ask sb to do","vouloir/demander que + subj.","Je veux QU'IL parte."],
+        ["help sb to do","aider qqn à + inf.","Je l'ai aidé à finir."],
+      ]},
+      tip:"Faire + infinitif = construction factitive. L'objet s'intercale : 'Je FAIS RÉPARER MA VOITURE' (par un mécanicien).",
+    },
+    darija:{
+      rule:"خلى = laisser/permettre. دار يـ = faire faire (organiser). جبر = forcer. بعث = envoyer faire.",
+      table:{headers:["Sens","Darija","Exemple"],rows:[
+        ["faire faire (service)","دار يصلح / داروا يـ","داروا يصلحو الطوموبيل"],
+        ["laisser faire","خلى + obj + verbe","خلاه يمشي"],
+        ["forcer à faire","جبر على","جبروه يخدم الليل"],
+        ["voir qqn faire","شاف + obj + راه + verbe","شافه راه يغني"],
+        ["entendre qqn faire","سمع + obj + verbe","سمعها تبكي"],
+        ["vouloir que","يبغيه يـ","يبغيه يجي"],
+        ["aider à faire","عاون باش يـ","عاونه باش يكمل"],
+      ]},
+      tip:"خلى (khella) = laisser. جبر (jber) = forcer. داروا يـ = ils ont fait faire (causatif). Trois verbes, trois nuances.",
+      examples:[
+        {fr:"Je l'ai laissé partir.",d:"خليته يمشي",r:"khlitu ymshi"},
+        {fr:"J'ai fait réparer ma voiture.",d:"داروا يصلحو طوموبيلي",r:"darou yselhou tomobili"},
+        {fr:"Je l'ai entendu chanter.",d:"سمعته يغني",r:"sma'tu yghni"},
+      ],
+    },
+  },
+  { id:"narrative-c1",title:"Temps du récit avancés (C1)",icon:"📚",cat:"Les temps",catColor:C.teal,
+    french:{
+      rule:"Au C1 le récit littéraire combine tous les temps : passé simple littéraire, imparfait de narration, PQP, conditionnel narratif (futur dans le passé) et style indirect libre.",
+      table:{headers:["Temps/Structure","Rôle C1","Exemple"],rows:[
+        ["Passé simple (littéraire)","actions narratives soutenues","Il entra, posa son chapeau et s'assit."],
+        ["Imparfait de narration","durée dramatique d'une action unique","Il mourrait (effet dramatique)"],
+        ["Style indirect libre","pensées sans guillemets ni verbe intro","Elle était épuisée. Pourquoi continuait-elle ?"],
+        ["PQP + parce que","explication d'action passée","Il refusa. Il avait déjà donné sa parole."],
+        ["Conditionnel narratif","futur dans le passé","Ce soir-là, il ne savait pas qu'il partirait bientôt."],
+        ["Discours indirect décalé","tous les temps reculent d'un cran","Il dit qu'il AVAIT VU et qu'il PARTIRAIT."],
+      ]},
+      tip:"Le STYLE INDIRECT LIBRE est la marque du C1 : pas de guillemets, pas de 'il pensa que' — les pensées du personnage se fondent directement dans le récit.",
+    },
+    darija:{
+      rule:"Récit oral Darija : passé (actions), كان + adjectif (contexte), كان راه (en cours), كان خلاص (antérieur). Connecteurs essentiels : فجأة, بعدها, ملي, وهوت.",
+      table:{headers:["Rôle","Darija","Exemple"],rows:[
+        ["Actions enchaînées","passés simples","دخل، شاف، قرر، مشى"],
+        ["Contexte/ambiance","كان + état","كان البرد، الزنقة خاوية"],
+        ["Action interrompue","كان راه + ملي","كان راه يقرا ملي طرق الباب"],
+        ["Antériorité","كان خلاص + passé","كان خلاص فكر في كل شي"],
+        ["Pensées indirectes","قال في روحه","قال في روحه: واش راح يدير؟"],
+        ["Futur dans le passé","كان راح + verbe","ما كانش يعرف بلي راح يمشي"],
+      ]},
+      tip:"قال في روحه (qal fi ruhu) = il se dit / il pensa. حس بلي (hess belli) = il sentit que. Ces deux expressions créent le style indirect libre en Darija.",
+      examples:[
+        {fr:"Il entra. La pièce était sombre.",d:"دخل. البيت كان مظلم.",r:"dkhel. el-bit kan modhlim"},
+        {fr:"Elle ne savait pas qu'elle partirait ce soir-là.",d:"ما كانتش تعرف بلي راحت تمشي ذاك الليل",r:"ma kanetsh t'aref belli rahet tmshi dhak el-lil"},
+        {fr:"Soudain, il comprit tout.",d:"فجأة، فهم كل شي",r:"fej'a, fhem kol shi"},
+      ],
+    },
+  },
+  { id:"used-to-c1",title:"Used to / Would / Be & Get used to (C1)",icon:"🔄",cat:"Habitude",catColor:C.purple,
+    french:{
+      rule:"Quatre structures : 'used to' (états + actions passées), 'would' (actions répétées seulement, ton nostalgique), 'be used to' (état habitué actuel), 'get used to' (processus d'habituation).",
+      table:{headers:["Structure","Type","Nuance C1"],rows:[
+        ["used to + inf.","passé : états + actions","factuel, constat : 'Avant, je vivais à Paris.'"],
+        ["would + inf.","passé : actions répétées SEULEMENT","nostalgique : 'Chaque été, on se retrouvait...'"],
+        ["be used to + gér.","état habitué (présent/passé)","Je suis habitué au bruit. (état accompli)"],
+        ["get used to + gér.","processus progressif","Je m'habitue à la chaleur. (en cours)"],
+        ["would : JAMAIS états","never know/love/be/have","'Avant, j'AIMAIS' (pas 'would like')"],
+        ["Registre 'would'","littéraire, nostalgique","Plus évocateur que 'used to'"],
+      ]},
+      tip:"NUANCE C1 : 'We used to go' (constat factuel) vs 'We would go every summer' (évocation nostalgique, image vivante). Le 'would' narratif crée une atmosphère.",
+    },
+    darija:{
+      rule:"كان + verbe (habitude passée). متعود على (état actuel). تعود على (processus). Nostalgie : كان وقت, من قبل, قديم.",
+      table:{headers:["Français","Darija","Nuance"],rows:[
+        ["used to (constat)","من قبل كان + verbe","neutre, factuel"],
+        ["would (nostalgie)","كان وقت + imparfait","évocateur, narratif"],
+        ["Chaque été on allait...","كل صيف كنا نمشيو","habitude répétée"],
+        ["be used to (état)","متعود على + nom","acquis, permanent"],
+        ["get used to (processus)","راه يتعود على","graduel"],
+        ["Jamais habitué","ما زالش متعودش","résistance"],
+      ]},
+      tip:"كان وقت (kan waqt) = il était une époque — introduit un récit nostalgique, exactement comme 'would' crée une atmosphère de souvenir.",
+      examples:[
+        {fr:"Chaque été, on se retrouvait au bord de la mer.",d:"كل صيف كنا نتلاقاو عند البحر",r:"kol sif konna ntelaqaw 'end el-bhar"},
+        {fr:"Je m'habitue à la vie ici.",d:"راني نتعود على الحياة هنا",r:"rani nt'awwed 'la el-haya hna"},
+        {fr:"Il était une époque où tout était simple.",d:"كان وقت كل شي كان بسيط",r:"kan waqt kol shi kan bsit"},
+      ],
+    },
+  },
+  { id:"gerunds-c1",title:"Gérondifs — Usage avancé (C1)",icon:"📐",cat:"Structure verbale",catColor:C.coral,
+    french:{
+      rule:"Au C1 : gérondif possessif (his leaving), gérondif parfait (having done), gérondif passif (being done), gérondif négatif (not doing). En français, équivalents avec subjonctif, infinitif passé et infinitif négatif.",
+      table:{headers:["Structure","Français","Exemple"],rows:[
+        ["Possessif + gérondif","le fait que + subj.","Son départ m'a surpris. / Que tu partes m'inquiète."],
+        ["Gérondif parfait","après avoir + pp","Après avoir fini, il est sorti."],
+        ["Gérondif passif","le fait d'être + pp","Il appréciait d'être respecté."],
+        ["Gérondif négatif","ne pas + inf.","Il a choisi de ne PAS PARTIR."],
+        ["Gérondif parfait passif","après avoir été + pp","Après avoir été critiqué, il a démissionné."],
+        ["Sujet formel","Le fait de / Le fait que","Ne pas répondre était impoli."],
+      ]},
+      tip:"GÉRONDIF POSSESSIF C1 : 'I don't like his leaving' = 'Je n'aime pas qu'il parte' (subjonctif). Le français utilise le subjonctif là où l'anglais utilise possessif + -ing.",
+    },
+    darija:{
+      rule:"بعد ما (après avoir). بلا ما (sans). قبل ما (avant de). يستاهل (valoir la peine). ما قدرش ما يـ...ش (ne peut s'empêcher de).",
+      table:{headers:["Structure","Darija","Exemple"],rows:[
+        ["Après avoir fait","بعد ما + passé","بعد ما كمل، خرج"],
+        ["Sans faire","بلا ما + verbe","خرج بلا ما يسلم"],
+        ["Être fait (passif)","يتـ + verbe","يحب يتاحترم"],
+        ["Ne pas faire","اختار ما يـ...ش","اختار ما يمشيش"],
+        ["Le fait que (sujet)","بلي + sujet + verbe","ما نحبش بلي يمشي"],
+        ["Valoir la peine","يستاهل + verbe","يستاهل تجرب"],
+      ]},
+      tip:"يستاهل (yestahel) = ça vaut le coup. ما يستاهلش = ça ne vaut pas le coup. ما قدرش ما يـ...ش = il ne pouvait pas s'empêcher de...",
+      examples:[
+        {fr:"Après avoir fini, il est parti.",d:"بعد ما خلص، مشى",r:"ba'd ma khalas, msha"},
+        {fr:"Il aime être respecté.",d:"يحب يتاحترم",r:"yheb yetahterm"},
+        {fr:"Je n'aime pas qu'il parte.",d:"ما نحبش بلي يمشي",r:"ma nhebsh belli ymshi"},
+      ],
+    },
+  },
+  { id:"gerund-inf-c1",title:"Gérondif vs Infinitif (C1)",icon:"⚖️",cat:"Structure verbale",catColor:C.coral,
+    french:{
+      rule:"Cas complexes C1 : verbes de perception + objet + infinitif (complet) vs participe présent (partiel). Verbes allow/permit/forbid avec ou sans objet. Verbes à double sens.",
+      table:{headers:["Contexte","Gérondif / Participe","Infinitif"],rows:[
+        ["see/hear + obj (complet)","—","Je l'ai vu PARTIR (du début à la fin)"],
+        ["see/hear + obj (partiel)","Je l'ai vu EN TRAIN DE chanter","—"],
+        ["can't help","ne pas s'empêcher de","— (toujours gérondif)"],
+        ["be worth","valoir la peine de","— (toujours gérondif)"],
+        ["it's no use","ce n'est pas la peine de","— (toujours gérondif)"],
+        ["advise (général)","advise doing","—"],
+        ["advise (avec objet)","—","advise sb TO do"],
+      ]},
+      tip:"Verbes de perception : infinitif = action COMPLÈTE. Participe présent = action PARTIELLE (fragment perçu). 'Je l'ai vu chanter' (tout le concert) vs 'je l'ai vu en train de chanter' (j'arrive au milieu).",
+    },
+    darija:{
+      rule:"Action complète vs partielle : شاف + obj + verbe (complet) vs شاف + obj + راه + verbe (partiel). يستاهل, ما يستاهلش, ما قدرش ما يـ...ش pour les gérondifs figés.",
+      table:{headers:["Sens","Darija","Exemple"],rows:[
+        ["Voir : action complète","شاف + obj + يـ + verbe","شافه يغني من لول لآخر"],
+        ["Voir : action partielle","شاف + obj + راه + verbe","شافه راه يغني"],
+        ["Ne pas s'empêcher","ما قدرش ما يـ...ش","ما قدرش ما يضحكش"],
+        ["Valoir la peine","يستاهل + verbe","يستاهل تشوفو"],
+        ["Pas la peine","ما يستاهلش","ما يستاهلش تضيع وقتك"],
+        ["Permettre","سمح + obj + يـ","سمحله يمشي"],
+        ["Interdire","منع + obj + من","منعه من الخروج"],
+      ]},
+      tip:"يستاهل / ما يستاهلش sont parmi les expressions les plus utiles du Darija C1. ما قدرش ما يـ...ش = il ne pouvait pas s'empêcher de... (construction double négative).",
+      examples:[
+        {fr:"Ça vaut la peine d'essayer.",d:"يستاهل تجرب",r:"yestahel tjerreb"},
+        {fr:"Il ne pouvait pas s'empêcher de rire.",d:"ما قدرش ما يضحكش",r:"ma qdresh ma ydheksh"},
+        {fr:"Il leur a interdit de partir.",d:"منعهم من المشي",r:"mana'hom men el-mshi"},
+      ],
+    },
+  },
+  { id:"past-intentions",title:"Intentions passées non réalisées",icon:"💭",cat:"Les temps",catColor:C.teal,
+    french:{
+      rule:"Expriment ce qu'on AVAIT PRÉVU de faire mais qui ne s'est pas réalisé. Nuances selon l'imminence et la source de l'obligation.",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["was/were going to","intention avortée","J'allais partir, mais il a appelé."],
+        ["was/were planning to","plan organisé non réalisé","Je prévoyais de voyager cet été."],
+        ["was/were about to","sur le point de (très immédiat)","J'étais sur le point de signer quand..."],
+        ["was/were supposed to","obligation/plan non respecté (critique)","Il était censé arriver à 8h."],
+        ["was/were to (formel)","programme officiel","Le président devait signer l'accord."],
+        ["had intended to","intention délibérée échouée","J'avais eu l'intention de le faire."],
+      ]},
+      tip:"WAS SUPPOSED TO = obligation externe non respectée (critique implicite). WAS GOING TO = intention personnelle. Distinction importante au C1.",
+    },
+    darija:{
+      rule:"كان راح (intention avortée). كان غادي (sur le point de). كان المفروض (censé/obligé). كان ناوي (intention planifiée).",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["J'allais partir, mais...","كنت راح نمشي، ولكن...","kont rāḥ nmshi, welkin..."],
+        ["J'étais sur le point de...","كنت غادي نـ... ملي...","kont ghadi n-... mli..."],
+        ["Il était censé venir.","كان المفروض يجي","kan el-mafrud yji"],
+        ["J'avais l'intention de...","كنت ناوي نـ...","kont nawi n-..."],
+        ["Je prévoyais de voyager.","كنت خطط نسافر","kont khattett nsafer"],
+        ["Critique d'intention","كنت راح تقولي، مش كذلك؟","kont rāḥ tqolli, msh kdalek?"],
+      ]},
+      tip:"كان المفروض (kan el-mafrud) = il était censé / il aurait dû. Expression de déception face à une obligation non respectée. Cruciale au C1.",
+      examples:[
+        {fr:"J'allais appeler, mais j'ai oublié.",d:"كنت راح نتصل، ولكن نسيت",r:"kont rāḥ nttasel, welkin nsit"},
+        {fr:"Il était censé arriver à 8h.",d:"كان المفروض يوصل فـ تمانية",r:"kan el-mafrud ywssel f-tmanya"},
+        {fr:"J'étais sur le point de signer.",d:"كنت غادي نوقع ملي...",r:"kont ghadi nwaqqa' mli..."},
+      ],
+    },
+  },
+  { id:"modal-obligation-c1",title:"Modaux d'obligation (C1)",icon:"⚠️",cat:"Verbes modaux",catColor:C.green,
+    french:{
+      rule:"Formes passées des modaux d'obligation : should have (reproche), needn't have (action inutile réalisée), didn't need to (action inutile non réalisée), must have (déduction forte).",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["should have + pp","reproche/regret sur passé","Tu aurais dû m'appeler."],
+        ["shouldn't have + pp","reproche sur action passée","Tu n'aurais pas dû mentir."],
+        ["needn't have + pp","action inutile RÉALISÉE","Tu n'avais pas besoin de venir. (mais tu es venu)"],
+        ["didn't need to + inf.","action inutile NON RÉALISÉE","Je n'avais pas besoin de venir. (donc je ne suis pas venu)"],
+        ["must have + pp","déduction forte passée","Il a dû se tromper."],
+        ["had to (passé)","obligation externe passée","J'ai dû partir tôt."],
+      ]},
+      tip:"NEEDN'T HAVE (inutile mais fait) ≠ DIDN'T NEED TO (inutile donc non fait). Nuance cruciale C1 : l'action a-t-elle eu lieu ou non ?",
+    },
+    darija:{
+      rule:"كان خصك + passé = tu aurais dû. ما كانش خصك = tu n'aurais pas dû. ما كانش لازم = ce n'était pas nécessaire.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["Tu aurais dû appeler.","كان خصك تتصل","kan khassek ttasel"],
+        ["Tu n'aurais pas dû mentir.","ما كانش خصك تكذب","ma kanesh khassek tekdheb"],
+        ["C'était inutile de venir.","ما كانش خصك تجي","ma kanesh khassek tji"],
+        ["Il a dû se tromper.","غالبا غلط / لازم يكون غلط","ghalban ghlet"],
+        ["J'ai dû partir tôt.","كان خصني نمشي بكري","kan khassni nmshi bekri"],
+        ["Ce n'était pas nécessaire.","ما كانش لازم","ma kanesh lazem"],
+      ]},
+      tip:"كان خصك (kan khassek) = tu aurais dû. ما كانش خصك = tu n'aurais pas dû. Miroir parfait pour les reproches passés en Darija.",
+      examples:[
+        {fr:"Tu aurais dû m'appeler.",d:"كان خصك تتصل بيا",r:"kan khassek ttasel biya"},
+        {fr:"Ce n'était pas nécessaire.",d:"ما كانش لازم",r:"ma kanesh lazem"},
+        {fr:"Il a dû oublier.",d:"غالبا نسى / لازم يكون نسى",r:"ghalban nsa / lazem ykun nsa"},
+      ],
+    },
+  },
+  { id:"future-cont-perf",title:"Futur continu vs Futur parfait",icon:"🔭",cat:"Futur",catColor:C.gold,
+    french:{
+      rule:"Futur continu (will be + -ing) = action EN COURS à un moment futur. Futur parfait (will have + pp) = action ACCOMPLIE avant un moment futur. Deux perspectives différentes.",
+      table:{headers:["Temps","Signal","Exemple"],rows:[
+        ["Futur continu","À + heure + demain","À 8h demain, je serai en train de dormir."],
+        ["Futur parfait","D'ici + date / avant + date","D'ici vendredi, j'aurai terminé le rapport."],
+        ["Futur continu (arrangement)","action en cours à un moment","Elle sera en train de travailler quand tu arrives."],
+        ["Futur parfait (durée)","pendant X ans au futur","En 2030, il aura travaillé 20 ans ici."],
+        ["Déduction future polie","il sera probablement en train de","Il sera en train de manger à cette heure-ci."],
+      ]},
+      tip:"D'ICI / AVANT + date = futur parfait. À + heure précise + demain = futur continu. Ces deux marqueurs distinguent les deux temps.",
+    },
+    darija:{
+      rule:"Futur continu : راح يكون راه + verbe. Futur parfait : راح يكون خلاص + passé. Le mot clé est راه (en cours) vs خلاص (accompli) après راح يكون.",
+      table:{headers:["Français","Darija","Exemple"],rows:[
+        ["Futur continu","راح يكون راه + verbe","فـ 8 باكر، راح يكون راني ننعس"],
+        ["Futur parfait","راح يكون خلاص + passé","قبل الجمعة راح يكون خلاص كملت"],
+        ["À cette heure-là","فـ ذاك الوقت، راح يكون راه","راح يكون راه ياكل"],
+        ["Déduction future","غالبا راح يكون راه","غالبا راح يكون راه ياكل دروك"],
+        ["Durée future accomplie","راح يكون خدم X عام","في 2030 راح يكون خدم عشرين عام"],
+      ]},
+      tip:"راح يكون راه = futur continu. راح يكون خلاص = futur parfait. Seulement راه vs خلاص qui change — logique et simple.",
+      examples:[
+        {fr:"À 8h demain, je serai en train de dormir.",d:"فـ تمانية باكر، راح يكون راني ننعس",r:"f-tmanya ghedwa, rāḥ ykun rani nn'es"},
+        {fr:"D'ici vendredi, j'aurai fini.",d:"قبل الجمعة، راح يكون خلاص كملت",r:"qbel el-jom'a, rāḥ ykun khalas kmeltu"},
+        {fr:"Il sera probablement en train de manger.",d:"غالبا راح يكون راه ياكل",r:"ghalban rāḥ ykun rah yakol"},
+      ],
+    },
+  },
+  { id:"modals-deduction",title:"Modaux de déduction (C1)",icon:"🔍",cat:"Verbes modaux",catColor:C.green,
+    french:{
+      rule:"Degrés de certitude sur une situation présente ou passée. Maîtriser l'échelle complète est essentiel au C1.",
+      table:{headers:["Modal","Degré certitude","Exemple"],rows:[
+        ["must be / must have + pp","quasi-certitude 95%","Il doit être fatigué. / Il a dû oublier."],
+        ["can't be / couldn't be","quasi-impossibilité -95%","Ce n'est pas possible que ce soit lui."],
+        ["should be","attente logique ~80%","Il devrait être là à cette heure-ci."],
+        ["may/might be","possibilité ~50%","Il est peut-être là."],
+        ["could be","possibilité théorique ~30%","Ça pourrait être le cas."],
+        ["must have + pp","déduction forte sur passé","Il a dû partir tôt — sa voiture n'est plus là."],
+        ["can't have + pp","impossibilité sur passé","Il ne peut pas avoir fait ça."],
+      ]},
+      tip:"ÉCHELLE C1 : must (95%) > should (80%) > may/might (50%) > could (30%) > can't (5%). Cette graduation précise distingue le B2 du C1.",
+    },
+    darija:{
+      rule:"لازم يكون (must be). مستحيل يكون (can't be). يمكن (might/may). المفروض يكون (should). غالبا (probably ~70%).",
+      table:{headers:["Certitude","Darija","Exemple"],rows:[
+        ["Quasi-certitude","لازم يكون / حتما","لازم يكون عيان"],
+        ["Impossibilité","مستحيل يكون","مستحيل يكون هو"],
+        ["Attente logique","المفروض يكون","المفروض يكون وصل دروك"],
+        ["Possibilité","يمكن / ربما","يمكن يكون هناك"],
+        ["Possibilité théorique","ممكن","ممكن يكون صح"],
+        ["Déduction passée forte","لازم يكون + passé","لازم يكون مشى بكري"],
+        ["Impossibilité passée","مستحيل يكون + passé","مستحيل يكون دار هاد الشي"],
+      ]},
+      tip:"لازم يكون (lazem ykun) = it must be. مستحيل يكون (mustahil ykun) = it can't be. Les deux extrêmes de la déduction — à maîtriser en premier.",
+      examples:[
+        {fr:"Il doit être épuisé après ce voyage.",d:"لازم يكون عيان بعد هاد السفر",r:"lazem ykun 'ayan ba'd had es-safer"},
+        {fr:"Ce n'est pas possible que ce soit lui.",d:"مستحيل يكون هو",r:"mustahil ykun houwa"},
+        {fr:"Il a peut-être oublié.",d:"يمكن يكون نسى",r:"ymken ykun nsa"},
+      ],
+    },
+  },
+  { id:"other-future",title:"Autres expressions du futur (C1)",icon:"🛤️",cat:"Futur",catColor:C.gold,
+    french:{
+      rule:"Expressions formelles du futur : être sur le point de, être amené à, être voué à, être destiné à, risquer de. Essentielles pour l'anglais journalistique et académique.",
+      table:{headers:["Expression","Sens","Exemple"],rows:[
+        ["be due to","être prévu pour","Le vol est prévu à 15h."],
+        ["be set to","être appelé à / devoir","Elle est appelée à jouer un rôle clé."],
+        ["be bound to","être voué à / forcément","Ça va forcément poser des problèmes."],
+        ["be likely to","avoir de bonnes chances de","Il a de bonnes chances de réussir."],
+        ["be expected to","être attendu / censé","On s'attend à ce qu'il démissionne."],
+        ["be about to","être sur le point de","Je suis sur le point de finir."],
+        ["risk + -ing","risquer de","Il risque de rater son train."],
+      ]},
+      tip:"REGISTRE : be due to / be set to / be expected to = formel, journalistique. Be bound to / be likely to = neutre. Be about to = toute situation.",
+    },
+    darija:{
+      rule:"من المقرر (prévu). حتما راح (bound to). من المتوقع (expected). عندو فرصة (likely). غادي (about to).",
+      table:{headers:["Français","Darija","Notes"],rows:[
+        ["être prévu pour","من المقرر / مبرمج","من المقرر الطيارة تطير فـ 3"],
+        ["être voué à","حتما راح / لا بد","حتما راح يخلق مشاكل"],
+        ["avoir de bonnes chances","عندو فرصة / من المرجح","عندو فرصة ينجح"],
+        ["être attendu de","من المتوقع","من المتوقع يستقيل"],
+        ["sur le point de","غادي نـ / على وشك","غادي نكمل"],
+        ["risquer de","خايف يـ","خايف يفوت القطار"],
+      ]},
+      tip:"من المتوقع (men el-metwaqa') = il est attendu que. من المقرر (men el-moqarrar) = il est prévu que. Emprunts à l'arabe standard — marqueurs de formalité en Darija.",
+      examples:[
+        {fr:"Le vol est prévu à 15h.",d:"الطيارة مبرمجة فـ 3 دلعصر",r:"et-tayara mebramja f-3 del-'aser"},
+        {fr:"Ça va forcément poser des problèmes.",d:"حتما راح يخلق مشاكل",r:"hatman rāḥ ykhleq mshakil"},
+        {fr:"Il risque de rater son train.",d:"خايف يفوت القطار",r:"khayef yfut el-qtar"},
+      ],
+    },
+  },
+  { id:"better-its-time",title:"Had better / It's time / Would rather",icon:"⏰",cat:"Expressions modales",catColor:C.purple,
+    french:{
+      rule:"'Had better' = conseil urgent avec conséquences implicites. 'It's time' = il est temps (neutre) ou grand temps (critique). 'Would rather' = préférence.",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["had better + inf.","conseil urgent (sinon...)","Tu ferais mieux de partir maintenant."],
+        ["had better not + inf.","conseil négatif urgent","Tu ferais mieux de ne pas y aller."],
+        ["it's time + to inf.","il est temps de (neutre)","Il est temps de partir."],
+        ["it's time + past simple","il serait temps (critique)","Il serait grand temps que tu travailles."],
+        ["it's high time + past","il y a longtemps qu'il faut","Il y a longtemps qu'il faudrait qu'il parte."],
+        ["would rather + inf.","préférence (même sujet)","Je préférerais rester."],
+        ["would rather + past","préférence (autre sujet)","Je préférerais qu'il reste."],
+      ]},
+      tip:"HAD BETTER ≠ SHOULD : had better implique une MENACE ou CONSÉQUENCE si non réalisé. 'You'd better leave' (risque si tu restes) ≠ 'You should leave' (conseil bienveillant).",
+    },
+    darija:{
+      rule:"الأحسن ليك + verbe = had better. حان الوقت باش = it's time. نفضل / نحب أكثر = would rather.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["Tu ferais mieux de partir.","الأحسن ليك تمشي","el-ahsen lik tmshi"],
+        ["Tu ferais mieux de ne pas...","الأحسن ليك ما تمشيش","el-ahsen lik ma tmshish"],
+        ["Il est temps de partir.","حان الوقت باش نمشيو","han el-waqt bash nmshiw"],
+        ["Il serait grand temps... (critique)","من زمان كان لازم","men zman kan lazem"],
+        ["Je préférerais rester.","نفضل نبقى","nfeddel nebqa"],
+        ["Je préférerais qu'il reste.","نحب أكثر بلي يبقى","nheb aktar belli yebqa"],
+      ]},
+      tip:"الأحسن ليك (el-ahsen lik) = le mieux pour toi = had better — contient l'urgence et l'intérêt personnel. حان الوقت (han el-waqt) = le temps est venu.",
+      examples:[
+        {fr:"Tu ferais mieux de partir avant la pluie.",d:"الأحسن ليك تمشي قبل الشتا",r:"el-ahsen lik tmshi qbel esh-shta"},
+        {fr:"Il est grand temps qu'il travaille.",d:"من زمان كان لازم يخدم",r:"men zman kan lazem ykhdem"},
+        {fr:"Je préférerais qu'il vienne demain.",d:"نحب أكثر بلي يجي غدوة",r:"nheb aktar belli yji ghedwa"},
+      ],
+    },
+  },
+  { id:"impersonal-passive",title:"Passif impersonnel (C1)",icon:"🎭",cat:"Structure verbale",catColor:C.coral,
+    french:{
+      rule:"Deux structures pour exprimer des opinions générales ou rumeurs sans attribuer la responsabilité : 'It is said that...' et 'He is said to...'",
+      table:{headers:["Structure anglaise","Équivalent français","Exemple"],rows:[
+        ["It is said that","On dit que / Il paraît que","On dit qu'il est très riche."],
+        ["It is believed that","On croit que / Il semblerait que","Il semblerait qu'il soit parti."],
+        ["It is reported that","Il est rapporté que","Selon les rapports, 50 personnes sont mortes."],
+        ["He is said to + inf.","On dit de lui qu'il","On dit qu'il est très intelligent."],
+        ["She is believed to be","On croit qu'elle est","Elle est réputée être la meilleure."],
+        ["They are known to","Il est connu qu'ils","Ils sont connus pour être honnêtes."],
+        ["It is thought that","On pense que","On pense que ça va s'améliorer."],
+      ]},
+      tip:"REGISTRE : structures formelles — journalisme, rapports, textes académiques. En français courant : 'on dit que' suffit.",
+    },
+    darija:{
+      rule:"الناس يقولو بلي (on dit que). يشاع بلي (il paraît que). معروف بلي (il est connu que). حسب الأخبار (selon les rapports).",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["On dit que...","الناس يقولو بلي... / قالو بلي...","en-nas yqoulou belli..."],
+        ["Il paraît que...","يشاع بلي / سمعنا بلي","ysha' belli"],
+        ["Il est rapporté que...","حسب الأخبار بلي","hasb el-akhbar belli"],
+        ["On dit de lui qu'il est...","الناس يقولو عليه بلي","en-nas yqoulou 'alih belli"],
+        ["Il est connu que...","معروف بلي","ma'ruf belli"],
+        ["On pense que...","يظن بلي / كثير يعتقدو بلي","ydhenn belli"],
+      ]},
+      tip:"قالو بلي (qalow belli) = on dit que (litt. ils ont dit que). يشاع بلي = il paraît que / la rumeur dit que. Deux expressions qui couvrent la majorité des passifs impersonnels.",
+      examples:[
+        {fr:"On dit qu'il est très riche.",d:"الناس يقولو بلي هو غني بزاف",r:"en-nas yqoulou belli houwa ghni bzaf"},
+        {fr:"Il paraît que la situation va s'améliorer.",d:"يشاع بلي الوضع راح يتحسن",r:"ysha' belli el-wad' rāḥ yethassen"},
+        {fr:"Elle est réputée être la meilleure.",d:"معروفة بلي هي الأحسن",r:"ma'rufa belli hiya el-ahsen"},
+      ],
+    },
+  },
+  { id:"third-conditional",title:"3ème conditionnel (C1)",icon:"🔀",cat:"Conditionnel",catColor:C.rose,
+    french:{
+      rule:"Situation irréelle dans le PASSÉ. Si + PQP → aurait/auraient + participe passé. Utilisé pour les regrets, les critiques et les spéculations sur le passé.",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["Si + PQP → cond. passé","condition irréelle passée","Si j'avais su, j'aurais agi différemment."],
+        ["Cond. passé + si + PQP","ordre inversé","J'aurais réussi si j'avais travaillé."],
+        ["Regret personnel","si seulement + PQP","Si seulement j'avais été plus prudent !"],
+        ["Critique","tu aurais dû / n'aurais pas dû","Si tu l'avais écouté, tu n'aurais pas eu ce problème."],
+        ["But for + nom (formel)","sans / n'eût été","Sans ton aide, j'aurais échoué."],
+        ["Had + sujet + pp (formel)","inversion sans 'if'","Avais-je su, j'aurais agi autrement."],
+      ]},
+      tip:"INVERSION FORMELLE C1 : 'Had I known...' = 'If I had known...'. 'Were I to...' = 'If I were to...'. Marque de style soutenu, courante en anglais écrit.",
+    },
+    darija:{
+      rule:"لو كنت + passé → كنت راح + présent. Regret fort : يا ريت. Critique : لو سمعتيه. لولا (n'eût été).",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["Si j'avais su, j'aurais agi.","لو كنت عرفت، كنت راح ندير غير","lw kont 'areft, kont rāḥ ndir ghir"],
+        ["Si tu l'avais écouté...","لو سمعتيه، ما كانتش عندك مشكل","lw sma'tih, ma kanetsh 'endek mushkil"],
+        ["Sans ton aide, j'aurais échoué.","بلا مساعدتك، كنت راح نفشل","bla msa'adtek, kont rāḥ nfshel"],
+        ["Si seulement j'avais su !","يا ريت كنت عرفت !","ya rayt kont 'areft!"],
+        ["N'eût été (formel)","لولا / لو ما كانش","لولا مساعدتك، كنت فشلت"],
+        ["Inversion formelle","لو كنت (même structure)","pas d'inversion en Darija"],
+      ]},
+      tip:"لولا (lawla) = n'eût été / sans (si ce n'était). Mot arabe classique entré en Darija. لولاك = sans toi. Très élégant et formel.",
+      examples:[
+        {fr:"Si j'avais étudié, j'aurais réussi.",d:"لو كنت قريت، كنت راح تنجح",r:"lw kont qriit, kont rāḥ tnejeh"},
+        {fr:"Sans toi, j'aurais échoué.",d:"لولاك، كنت فشلت",r:"lawlak, kont fshelt"},
+        {fr:"Si seulement j'avais su !",d:"يا ريت كنت عرفت !",r:"ya rayt kont 'areft!"},
+      ],
+    },
+  },
+  { id:"causatives",title:"Causatifs (have / get / make / let)",icon:"⚙️",cat:"Structure verbale",catColor:C.coral,
+    french:{
+      rule:"Les causatifs expriment qu'on fait faire quelque chose par quelqu'un d'autre. Have (neutre/service), get (persuasion/informel), make (force/contrainte), let (permission).",
+      table:{headers:["Structure","Sens","Exemple"],rows:[
+        ["have + obj + pp (chose)","faire faire (service)","Je fais réparer ma voiture."],
+        ["have + obj + bare inf.","faire faire (autorité)","Il a fait travailler tout le monde."],
+        ["get + obj + to inf.","convaincre / pousser à","Je l'ai convaincu de venir."],
+        ["get + obj + pp","faire faire (informel)","Je me suis fait couper les cheveux."],
+        ["make + obj + bare inf.","forcer (sans choix)","On m'a forcé à signer."],
+        ["let + obj + bare inf.","permettre / laisser","Il m'a laissé partir."],
+        ["Passif causatif","être victime de qqch","Il s'est fait voler."],
+      ]},
+      tip:"HAVE (neutre, organisationnel) vs GET (effort de persuasion) vs MAKE (force, contrainte). Trois niveaux d'implication du sujet dans la causation.",
+    },
+    darija:{
+      rule:"داروا يـ (have = service). خلى (get/let = permettre). جبر (make = forcer). Passif causatif : تـ + verbe (victime).",
+      table:{headers:["Causatif","Darija","Exemple"],rows:[
+        ["have sth done (service)","داروا يـ...","داروا يصلحو طوموبيله"],
+        ["get sth done (informel)","دار يقصوه / خلا يـ","دار يقصو شعره"],
+        ["get sb to do (convaincre)","قنع باش يـ","قنعه باش يجي"],
+        ["make sb do (forcer)","جبر على","جبروه يوقع"],
+        ["let sb do (permettre)","خلى + obj + verbe","خلاه يمشي"],
+        ["Causatif passif (victime)","تـ + verbe","تسرقت طوموبيله"],
+      ]},
+      tip:"تسرق (tsreq) = se faire voler. تضرب (tdarb) = se faire frapper. Le passif avec تـ exprime la victimisation — équivalent exact du causatif passif anglais.",
+      examples:[
+        {fr:"Je fais réparer ma voiture.",d:"داروا يصلحو طوموبيلي",r:"darou yselhou tomobili"},
+        {fr:"Il s'est fait voler son téléphone.",d:"تسرق منه تيليفونو",r:"tsreq mennou telefunu"},
+        {fr:"Elle l'a convaincu de venir.",d:"قنعته باش يجي",r:"qna'itu bash yji"},
+      ],
+    },
+  },
+  { id:"mixed-conditionals",title:"Conditionnels mixtes (C1)",icon:"🌀",cat:"Conditionnel",catColor:C.rose,
+    french:{
+      rule:"La condition et la conséquence appartiennent à des temps différents. Type 1 : passé → conséquence présente. Type 2 : état présent → conséquence passée.",
+      table:{headers:["Type mixte","Structure","Exemple"],rows:[
+        ["Passé → présent (3+2)","Si + PQP → cond. présent","Si j'avais étudié, je serais médecin maintenant."],
+        ["Présent → passé (2+3)","Si + imparfait → cond. passé","Si j'étais plus patient, j'aurais mieux géré ça."],
+        ["Regret passé + conséq. présente","If I had done X → I would be Y now","Si tu n'avais pas fumé, tu serais en meilleure santé."],
+        ["État présent + conséq. passée","If I were X → I would have done Y","Si j'étais riche, j'aurais acheté cette maison."],
+        ["Mixed négatif","Si X n'avait pas → ne serait pas","Si tu n'avais pas menti, on ne serait pas là."],
+        ["Were it not for (formel)","N'eût été + nom → cond. passé","N'eût été ton aide, il aurait échoué."],
+      ]},
+      tip:"LOGIQUE des mixtes : identifier d'abord le temps de la CONDITION, puis le temps de la CONSÉQUENCE. Ils peuvent être différents — c'est la définition même du mixte.",
+    },
+    darija:{
+      rule:"Condition passée + conséquence présente : لو كنت + passé + راح يكون... Condition présente + conséquence passée : لو كنت + adjectif + كنت راح...",
+      table:{headers:["Type mixte","Darija","Exemple"],rows:[
+        ["Passé → conséq. présente","لو + passé → راح يكون...","لو قريت، كنت راح تكون دكتور دروك"],
+        ["Présent → conséq. passée","لو كنت + adj → كنت راح","لو كنت صابر، كنت راح تدير أحسن"],
+        ["Regret passé + présent","لو ما + passé → ما راح يكون","لو ما دخنتيش، كنت راح تكون بصحة"],
+        ["État présent + passé","لو كنت غني → كنت راح تشري","لو كنت غني، كنت راح تشري الدار"],
+        ["Mixed négatif","لو ما + passé → ما كنتناش","لو ما كذبتيش، ما كنتناش هنا"],
+        ["لولا (formel)","لولا + nom → كنت فشلت","لولا مساعدتك، كنت فشلت"],
+      ]},
+      tip:"Clé des mixtes Darija : condition passée = لو كنت + passé. Conséquence présente = راح يكون / دروك. Conséquence passée = كنت راح + présent. Identifier chaque partie séparément.",
+      examples:[
+        {fr:"Si j'avais étudié, je serais médecin maintenant.",d:"لو كنت قريت، كنت طبيب دروك",r:"lw kont qriit, kont tbib drouk"},
+        {fr:"Si j'étais plus patient, j'aurais mieux géré ça.",d:"لو كنت صابر أكثر، كنت راح تدير أحسن",r:"lw kont saber aktar, kont rāḥ tdir ahsen"},
+        {fr:"Si tu n'avais pas menti, on ne serait pas là.",d:"لو ما كذبتيش، ما كنتناش فهاد الوضع",r:"lw ma kdhebtiish, ma kontnash f-had el-wad'"},
+      ],
+    },
+  },
+  { id:"alternatives-if",title:"Alternatives à 'if' (C1)",icon:"🔗",cat:"Conditionnel",catColor:C.rose,
+    french:{
+      rule:"Au C1, on remplace 'if' par des conjonctions plus précises, chacune avec une nuance spécifique de condition, restriction, concession ou précaution.",
+      table:{headers:["Alternative","Sens précis","Exemple"],rows:[
+        ["unless = if...not","à moins que / sauf si","À moins qu'il appelle, je pars."],
+        ["provided (that)","à condition que","Je viens, à condition que tu sois là."],
+        ["as long as","tant que / du moment que","Du moment que tu travailles, tu réussiras."],
+        ["on condition that","à la condition (formelle)","Je signe, à la condition que vous respectiez l'accord."],
+        ["supposing / suppose","et si / supposons que","Et si tu te trompais ? Qu'est-ce que tu ferais ?"],
+        ["in case","au cas où / précaution","Prends un parapluie au cas où il pleuvrait."],
+        ["otherwise","sinon / autrement","Dépêche-toi, sinon on va être en retard."],
+      ]},
+      tip:"IN CASE ≠ IF : 'in case' = précaution (tu agis MAINTENANT pour une éventualité future). 'If' = condition (tu agis SI la condition se réalise). Distinction cruciale C1.",
+    },
+    darija:{
+      rule:"إلا ما (unless). بشرط (à condition que). ما دام (tant que). في حالة (au cas où). وإلا (sinon). فرضنا بلي (supposons que).",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["à moins que","إلا ما + négatif","إلا ما تصلش، نمشي"],
+        ["à condition que","بشرط بلي","نجي بشرط بلي تكون هنا"],
+        ["tant que / du moment que","ما دام / طول ما","ما دام تخدم، راح تنجح"],
+        ["supposons que / et si","فرضنا بلي / خلينا نقولو","فرضنا بلي غلطت، واش راح تدير؟"],
+        ["au cas où","في حالة / في حال ما","خذ مضلة في حالة الشتا"],
+        ["sinon / autrement","وإلا","سرع وإلا راح نتأخرو"],
+        ["à la condition formelle","بشرط / بموجب","نوقع بشرط احترامو للاتفاقية"],
+      ]},
+      tip:"وإلا (w-ila) = sinon / autrement. Très courant en Darija algérienne. إلا ما (ila ma) = à moins que. Ces deux mots couvrent unless et otherwise en un seul mot chacun.",
+      examples:[
+        {fr:"À moins qu'il appelle, je pars.",d:"إلا ما اتصلش، نمشي",r:"ila ma ttaselsh, nmshi"},
+        {fr:"Prends un parapluie au cas où.",d:"خذ مضلة في حالة الشتا",r:"khod medhella fi halat esh-shta"},
+        {fr:"Dépêche-toi, sinon on sera en retard.",d:"سرع وإلا راح نتأخرو",r:"sra' w-ila rāḥ neta'khrou"},
+      ],
+    },
+  },
+];
+
+const CATS = ["Tous","Les temps","Futur","Structure verbale","Verbes modaux","Habitude","Conditionnel","Expressions modales"];
+
+/* ---------------- Persistent progress (localStorage) ---------------- */
+const STORAGE_KEY = "grammaireC1_done_v1";
+function loadDone(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); return new Set(raw ? JSON.parse(raw) : []); }
+  catch(e){ return new Set(); }
+}
+function saveDone(set){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); }catch(e){}
+}
+
+/* ---------------- State ---------------- */
+const state = {
+  done: loadDone(),
+  selected: null,
+  cat: "Tous",
+  search: "",
+  tab: "compare",
+};
+
+/* ---------------- Helpers ---------------- */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+const root = document.getElementById("root");
+
+function badge(color, text){
+  return `<span class="sans" style="background:${color}22;color:${color};border:1px solid ${color}44;border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;">${esc(text)}</span>`;
+}
+function tipBox(text, color){
+  return `<div style="background:${color}15;border-left:3px solid ${color};border-radius:0 10px 10px 0;padding:10px 14px;margin-top:10px;">
+    <div class="sans" style="font-size:12px;color:${C.text};line-height:1.7;">${esc(text)}</div></div>`;
+}
+function gTable(data, accent){
+  const cols = data.headers.length;
+  let html = `<div style="border-radius:10px;overflow:hidden;border:1px solid ${accent}22;margin-bottom:12px;">`;
+  html += `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);background:${accent}22;padding:8px 10px;">`;
+  data.headers.forEach(h => { html += `<div class="sans" style="font-size:10px;font-weight:700;color:${accent};letter-spacing:1px;">${esc(h)}</div>`; });
+  html += `</div>`;
+  data.rows.forEach((row,i) => {
+    const bgRow = i%2===0 ? "rgba(255,255,255,0.02)" : "transparent";
+    html += `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);background:${bgRow};padding:8px 10px;border-top:1px solid rgba(255,255,255,0.04);">`;
+    row.forEach((cell,j) => {
+      const col = j===0 ? "#b0b8d0" : C.text;
+      const fam = j===0 ? "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" : "inherit";
+      html += `<div style="font-size:12px;color:${col};font-family:${fam};line-height:1.5;">${esc(cell)}</div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+function sideCard(label, color, inner){
+  return `<div style="background:${color}0d;border:1px solid ${color}33;border-radius:14px;padding:16px;">
+    <div class="sans" style="font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:12px;color:${color};text-transform:uppercase;display:flex;align-items:center;gap:6px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:${color};"></div>${esc(label)}</div>
+    ${inner}</div>`;
+}
+function exRow(ex){
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;background:rgba(255,255,255,0.03);border-radius:10px;padding:10px 12px;border:1px solid rgba(255,255,255,0.06);">
+    <div>
+      <div class="sans" style="font-size:10px;color:${C.french};letter-spacing:1px;margin-bottom:3px;">FR</div>
+      <div style="font-size:13px;color:${C.text};">${esc(ex.fr)}</div>
+    </div>
+    <div>
+      <div class="sans" style="font-size:10px;color:${C.darija};letter-spacing:1px;margin-bottom:3px;" dir="rtl">دارجة</div>
+      <div style="font-size:16px;color:${C.text};" dir="rtl">${esc(ex.d)}</div>
+      <div style="font-size:10px;color:${C.muted};font-style:italic;">${esc(ex.r)}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- Views ---------------- */
+function renderList(){
+  const filtered = TOPICS.filter(t =>
+    (state.cat==="Tous" || t.cat===state.cat) &&
+    (state.search==="" || t.title.toLowerCase().includes(state.search.toLowerCase()))
+  );
+  const pct = Math.round((state.done.size/TOPICS.length)*100);
+
+  let html = `<div style="min-height:100vh;background:${C.bg};color:${C.text};font-family:'Georgia',serif;">`;
+
+  // Header
+  html += `<div style="background:linear-gradient(135deg,#04040c 0%,#090b18 60%,#08090f 100%);border-bottom:1px solid ${C.cardBorder};padding:32px 20px 24px;position:relative;overflow:hidden;padding-top:calc(32px + env(safe-area-inset-top));">
+    <div style="position:absolute;top:-60px;right:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,${C.indigo}33 0%,transparent 70%);"></div>
+    <div style="position:absolute;bottom:-40px;left:-20px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,${C.gold}18 0%,transparent 70%);"></div>
+    <div style="position:relative;z-index:1;">
+      <div class="sans" style="font-size:10px;letter-spacing:4px;color:${C.muted};margin-bottom:6px;">C1 UPPER-INTERMEDIATE · دارجة جزايرية</div>
+      <h1 style="margin:0 0 4px;font-size:26px;font-weight:900;color:${C.text};letter-spacing:-0.5px;">Grammaire C1</h1>
+      <div class="sans" style="font-size:14px;color:${C.muted};margin-bottom:20px;">Français &amp; Darija Algérien — côte à côte</div>
+      <div style="background:${C.cardBorder};border-radius:10px;height:6px;overflow:hidden;margin-bottom:8px;">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${C.indigo},${C.gold});border-radius:10px;transition:width .5s ease;"></div>
+      </div>
+      <div class="sans" style="display:flex;justify-content:space-between;font-size:11px;color:${C.muted};">
+        <span>${state.done.size} / ${TOPICS.length} sujets maîtrisés</span>
+        <span style="color:${pct>0?C.gold:C.muted};font-weight:700;">${pct}%</span>
+      </div>
+    </div>
+  </div>`;
+
+  // Search
+  html += `<div style="padding:16px 16px 0;">
+    <input id="searchInput" value="${esc(state.search)}" placeholder="Chercher un sujet..." class="sans"
+      style="width:100%;box-sizing:border-box;background:${C.card};border:1px solid ${C.cardBorder};border-radius:12px;padding:12px 16px;color:${C.text};font-size:14px;outline:none;">
+  </div>`;
+
+  // Categories
+  html += `<div style="display:flex;overflow-x:auto;padding:12px 16px;gap:8px;">`;
+  CATS.filter(c => c==="Tous" || TOPICS.some(t => t.cat===c)).forEach(c => {
+    const active = state.cat===c;
+    html += `<button data-cat="${esc(c)}" class="sans catBtn" style="flex-shrink:0;background:${active?C.indigo:C.card};border:1px solid ${active?C.indigo:C.cardBorder};border-radius:20px;padding:6px 14px;color:${active?"#fff":C.muted};font-size:11px;font-weight:700;cursor:pointer;">${esc(c)}</button>`;
+  });
+  html += `</div>`;
+
+  // List
+  html += `<div style="padding:0 16px 40px;">
+    <div class="sans" style="font-size:11px;color:${C.muted};letter-spacing:2px;margin-bottom:14px;">${filtered.length} SUJET${filtered.length>1?"S":""}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">`;
+  filtered.forEach(topic => {
+    const done = state.done.has(topic.id);
+    html += `<button data-topic="${esc(topic.id)}" class="topicBtn" style="background:${done?topic.catColor+"12":C.card};border:1px solid ${done?topic.catColor+"44":C.cardBorder};border-radius:16px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;width:100%;box-shadow:${done?`0 0 20px ${topic.catColor}18`:"none"};">
+        <div style="width:48px;height:48px;border-radius:14px;flex-shrink:0;background:${done?topic.catColor+"33":topic.catColor+"18"};display:flex;align-items:center;justify-content:center;font-size:22px;">${topic.icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <span style="font-size:14px;font-weight:700;color:${C.text};">${esc(topic.title)}</span>
+            ${done?`<span class="sans" style="font-size:10px;color:${topic.catColor};font-weight:700;">✓ VU</span>`:""}
+          </div>
+          ${badge(topic.catColor, topic.cat)}
+        </div>
+        <div style="color:${C.muted};font-size:16px;flex-shrink:0;">›</div>
+      </button>`;
+  });
+  html += `</div>`;
+  if(filtered.length===0){
+    html += `<div class="sans" style="text-align:center;padding:40px;color:${C.muted};">Aucun sujet trouvé.</div>`;
+  }
+  html += `</div></div>`;
+
+  root.innerHTML = html;
+
+  // Wire events
+  const search = document.getElementById("searchInput");
+  search.addEventListener("input", e => {
+    state.search = e.target.value;
+    renderList();
+    // restore focus + caret to end
+    const s = document.getElementById("searchInput");
+    s.focus(); const v = s.value; s.value=""; s.value=v;
+  });
+  document.querySelectorAll(".catBtn").forEach(b => {
+    b.addEventListener("click", () => { state.cat = b.getAttribute("data-cat"); renderList(); });
+  });
+  document.querySelectorAll(".topicBtn").forEach(b => {
+    b.addEventListener("click", () => { state.selected = b.getAttribute("data-topic"); state.tab="compare"; window.scrollTo(0,0); renderDetail(); });
+  });
+}
+
+function renderDetail(){
+  const topic = TOPICS.find(t => t.id===state.selected);
+  const done = state.done.has(topic.id);
+  const tabs = [["compare","Comparaison"],["french","Français"],["darija","Darija"],["examples","Exemples"]];
+
+  let html = `<div style="min-height:100vh;background:${C.bg};color:${C.text};">`;
+
+  // Header
+  html += `<div style="background:linear-gradient(135deg,${topic.catColor}22,${C.card});border-bottom:1px solid ${topic.catColor}33;padding:20px 16px 16px;position:sticky;top:0;z-index:10;padding-top:calc(20px + env(safe-area-inset-top));">
+    <button id="backBtn" class="sans" style="background:none;border:none;color:${C.muted};cursor:pointer;font-size:13px;margin-bottom:10px;padding:0;">← Retour</button>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <span style="font-size:26px;">${topic.icon}</span>
+          <h2 style="margin:0;font-size:17px;font-weight:800;color:${C.text};">${esc(topic.title)}</h2>
+        </div>
+        ${badge(topic.catColor, topic.cat)}
+      </div>
+      <button id="toggleBtn" class="sans" style="background:${done?topic.catColor:"transparent"};border:2px solid ${done?topic.catColor:C.cardBorder};border-radius:10px;padding:8px 14px;cursor:pointer;color:${done?"#000":C.muted};font-size:12px;font-weight:700;flex-shrink:0;margin-left:10px;">${done?"✓ Maîtrisé":"Marquer vu"}</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:14px;">`;
+  tabs.forEach(([id,label]) => {
+    const active = state.tab===id;
+    html += `<button data-tab="${id}" class="sans tabBtn" style="background:${active?topic.catColor:"rgba(255,255,255,0.05)"};border:none;border-radius:20px;padding:6px 14px;color:${active?"#000":C.muted};font-size:11px;font-weight:700;cursor:pointer;">${label}</button>`;
+  });
+  html += `</div></div>`;
+
+  // Body
+  html += `<div style="padding:20px 16px;max-width:680px;margin:0 auto;">`;
+
+  if(state.tab==="compare"){
+    let frInner = `<p class="sans" style="margin:0 0 12px;font-size:13px;color:#c0cce0;line-height:1.8;">${esc(topic.french.rule)}</p>`;
+    if(topic.french.tip) frInner += tipBox("💡 "+topic.french.tip, C.french);
+    let drInner = `<p class="sans" style="margin:0 0 12px;font-size:13px;color:#e8ddb0;line-height:1.8;" dir="rtl">${esc(topic.darija.rule)}</p>`;
+    if(topic.darija.tip) drInner += tipBox("🔑 "+topic.darija.tip, C.darija);
+
+    html += `<div style="display:flex;flex-direction:column;gap:16px;">
+      ${sideCard("Français 🇫🇷", C.french, frInner)}
+      ${sideCard("Darija دارجة 🇩🇿", C.darija, drInner)}
+    </div>`;
+
+    if(topic.french.table && topic.darija.table){
+      html += `<div style="margin-top:20px;">
+        <div class="sans" style="font-size:11px;letter-spacing:2px;color:${C.muted};margin-bottom:12px;">TABLEAUX CÔTE À CÔTE</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div><div class="sans" style="font-size:10px;color:${C.french};font-weight:700;letter-spacing:1px;margin-bottom:6px;">🇫🇷 FRANÇAIS</div>${gTable(topic.french.table, C.french)}</div>
+          <div><div class="sans" style="font-size:10px;color:${C.darija};font-weight:700;letter-spacing:1px;margin-bottom:6px;">🇩🇿 DARIJA</div>${gTable(topic.darija.table, C.darija)}</div>
+        </div>
+      </div>`;
+    }
+  }
+  else if(state.tab==="french"){
+    let inner = `<p class="sans" style="margin:0 0 16px;font-size:14px;color:#c0cce0;line-height:1.9;">${esc(topic.french.rule)}</p>`;
+    if(topic.french.table) inner += gTable(topic.french.table, C.french);
+    if(topic.french.tip) inner += tipBox("💡 "+topic.french.tip, C.french);
+    html += sideCard("Grammaire française 🇫🇷", C.french, inner);
+  }
+  else if(state.tab==="darija"){
+    let inner = `<p class="sans" style="margin:0 0 16px;font-size:14px;color:#e8ddb0;line-height:1.9;" dir="rtl">${esc(topic.darija.rule)}</p>`;
+    if(topic.darija.table) inner += gTable(topic.darija.table, C.darija);
+    if(topic.darija.tip) inner += tipBox("🔑 "+topic.darija.tip, C.darija);
+    html += sideCard("Équivalent en Darija 🇩🇿", C.darija, inner);
+  }
+  else if(state.tab==="examples" && topic.darija.examples){
+    html += `<div class="sans" style="font-size:11px;letter-spacing:2px;color:${C.muted};margin-bottom:16px;">EXEMPLES FRANÇAIS ↔ DARIJA</div>`;
+    topic.darija.examples.forEach(ex => { html += exRow(ex); });
+  }
+
+  html += `</div></div>`;
+  root.innerHTML = html;
+
+  document.getElementById("backBtn").addEventListener("click", () => { state.selected=null; window.scrollTo(0,0); renderList(); });
+  document.getElementById("toggleBtn").addEventListener("click", () => {
+    if(state.done.has(topic.id)) state.done.delete(topic.id); else state.done.add(topic.id);
+    saveDone(state.done);
+    renderDetail();
+  });
+  document.querySelectorAll(".tabBtn").forEach(b => {
+    b.addEventListener("click", () => { state.tab = b.getAttribute("data-tab"); renderDetail(); });
+  });
+}
+
+/* ---------------- Init ---------------- */
+renderList();
+</script>
+</body>
+</html>
